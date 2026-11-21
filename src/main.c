@@ -29,7 +29,7 @@ char **envp;
     char *getpass(), *crypt();
     int quit(), lowtime, wpt, i, j;
     bool alldone;
-    long now;
+    time_t now;
 
     /*
      * get home and options from environment
@@ -482,7 +482,7 @@ ucount()
  */
 holiday()
 {
-	long now;
+	time_t now;
 	struct tm *localtime();
 	reg struct tm *ntime;
 
