@@ -31,6 +31,7 @@ char **envp;
     bool alldone;
     time_t now;
 
+    open_score();
     /*
      * get home and options from environment
      */
