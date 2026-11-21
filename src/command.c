@@ -757,6 +757,9 @@ shell()
     wmove(hw, LINES-1, 0);
     draw(hw);
     endwin();
+#ifdef SIGTSTP
+    signal(SIGTSTP, SIG_DFL);		/* a stop is the shell's */
+#endif
     in_shell = TRUE;
     fflush(stdout);
     /*
@@ -788,6 +791,9 @@ shell()
 	signal(SIGINT, endit);
 #endif
 	signal(SIGQUIT, endit);
+#ifdef SIGTSTP
+	signal(SIGTSTP, tstp);
+#endif
 	printf(retstr);
 	noecho();
 	crmode();
