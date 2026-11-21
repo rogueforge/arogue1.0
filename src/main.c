@@ -94,10 +94,11 @@ char **envp;
     }
 #endif
     if (argc == 2)
-	if (!restore(argv[1], envp)) /* Note: restore will never return */
+	if (!restore(argv[1], envp)) /* Note: restore will now return */
 	    exit(1);
     lowtime = (int) time(&now);
-    dnum = (wizard && getenv("SEED") != NULL ?
+    if (!rg_playing())
+	dnum = (wizard && getenv("SEED") != NULL ?
 	atoi(getenv("SEED")) :
 	lowtime + getpid());
     if (wizard)
@@ -208,6 +209,8 @@ endit()
 fatal(s)
 char *s;
 {
+    if (rg_playing())		/* a file being played back is cut short */
+	rg_refuse("Sorry, saved game was not played back.");
     clear();
     move(LINES-2, 0);
     printw("%s", s);
@@ -271,7 +274,7 @@ setup()
 #endif
 
 #ifndef DUMP
-    signal(SIGHUP, auto_save);
+    signal(SIGHUP, SIG_IGN);	/* the end of the input ends the game */
     signal(SIGILL, quit);
     signal(SIGTRAP, quit);
     signal(SIGIOT, quit);
@@ -327,7 +330,7 @@ playit()
      * set up defaults for slow terminals
      */
 
-	if (baudrate() < 1200)
+	if (!rg_playing() && baudrate() < 1200)
     {
 	terse = TRUE;
 	jump = TRUE;
@@ -336,7 +339,7 @@ playit()
     /*
      * parse environment declaration of options
      */
-    if ((opts = getenv("ROGUEOPTS")) != NULL)
+    if (!rg_playing() && (opts = getenv("ROGUEOPTS")) != NULL)
 	parse_opts(opts);
 
 
@@ -401,7 +404,7 @@ checkout()
 	    mvwaddstr(cw, LINES / 2, 0,
 		"Game time is over. Your game is being saved.\n\n");
 	    draw(cw);
-	    auto_save();		/* NO RETURN */
+	    auto_save(0);		/* NO RETURN */
 	}
 	if (too_much())	{
 	    if (num_checks >= 3)

@@ -70,6 +70,7 @@ command()
 	    else if (count) ch = countch;
 	    else
 	    {
+		rg_safe();
 		ch = readchar();
 		if (mpos != 0 && !running)	/* Erase message if its there */
 		    msg("");
@@ -239,7 +240,7 @@ command()
 		    }
 		    else
 		    {
-			if (waswizard || passwd())
+			if (waswizard || rg_passwd())
 			{
 			    msg("Welcome, oh mighty wizard.");
 			    wizard = waswizard = TRUE;
@@ -756,6 +757,17 @@ shell()
     wclear(hw);
     wmove(hw, LINES-1, 0);
     draw(hw);
+    /*
+     * A saved game being played back runs no shell and leaves the
+     * terminal alone: it only takes the keys that ended the one it ran
+     */
+    if (rg_playing())
+    {
+	wait_for('\n');
+	clearok(cw, TRUE);
+	touchwin(cw);
+	return;
+    }
     endwin();
 #ifdef SIGTSTP
     signal(SIGTSTP, SIG_DFL);		/* a stop is the shell's */
@@ -775,6 +787,7 @@ shell()
 	setuid(getuid());
 	setgid(getgid());
 	signal(SIGINT, SIG_DFL);
+	signal(SIGHUP, SIG_DFL);
 	execl(sh == NULL ? "/bin/sh" : sh, "shell", "-i", (char *) 0);
 	perror("No shelly");
 	exit(-1);
