@@ -727,7 +727,7 @@ struct object *wield_weap();
 
 char *malloc(), *getenv(), *tr_name(), *new();
 char *vowelstr(), *inv_name(), *strcpy(), *strcat(), *sbrk(), *brk();
-char *ctime(), *num(), *ring_num(), *blesscurse(), *typ_name();
+char *ctime(), *num(), *ring_num(), *blesscurse(), *typ_name(), *charge_str();
 
 struct room *roomin();
 
@@ -754,6 +754,10 @@ int checkout();
 long lseek();
 
 struct trap *trap_at();
+
+struct delayed_action *find_slot();
+
+int daemon(int (*)(), long, int);
 
 extern struct h_list helpstr[];
 /*
