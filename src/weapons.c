@@ -56,11 +56,13 @@ missile(ydelta, xdelta, item, tp)
 	* AHA! Here it has hit something. If it is a wall or a door,
 	* or if it misses (combat) the monster, put it on the floor
 	*/
+	in_flight = item ;		/* in case it kills the hero */
 	if (!hit_monster(unc(obj->o_pos), obj, tp)) {
 		fall(item, TRUE) ;
 	}
 	else
 		discard(item) ;
+	in_flight = NULL ;
 	mvwaddch(cw, hero.y, hero.x, PLAYER) ;
 }
 

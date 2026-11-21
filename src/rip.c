@@ -62,6 +62,8 @@ register short monst;
     mvaddstr(18, 26, (sprintf(prbuf, "%4d", 1900 + lt->tm_year), prbuf));
     move(LINES-1, 0);
     refresh();
+    if (in_flight != NULL)	/* what killed him is still in the air */
+	discard(in_flight);
     score(pstats.s_exp, KILLED, monst);
     endwin();
     exit(0);
