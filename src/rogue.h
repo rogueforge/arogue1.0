@@ -39,6 +39,8 @@
 #define AMLEVEL		35	/* first level at which amulet might appear */
 #define MAXPURCH	4	/* max purchases per trading post visit */
 #define LINELEN		80	/* characters in a buffer */
+#define NUMLINES	25	/* the most of a screen the game */
+#define NUMCOLS		80	/* plays on */
 
 /* Movement penalties */
 #define BACKPENALTY 3

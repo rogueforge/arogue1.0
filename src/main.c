@@ -113,6 +113,10 @@ char **envp;
     init_stones();			/* Set up stone settings of rings */
     init_materials();			/* Set up materials of wands */
     initscr();				/* Start up cursor package */
+    if (LINES > NUMLINES)		/* the top left of a bigger screen */
+	LINES = NUMLINES;
+    if (COLS > NUMCOLS)
+	COLS = NUMCOLS;
     init_names();			/* Set up names of scrolls */
     setup();
     /*
