@@ -8,6 +8,7 @@
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <fcntl.h>
 #include <signal.h>
 #include "rogue.h"
 
@@ -70,7 +71,10 @@ save_it()
 	}
 	strcpy(file_name, buf);
 gotfile:
-	if ((savef = fopen(file_name, "w")) == NULL)
+	if (stat(file_name, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
+	    unlink(file_name);
+	c = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400);
+	if ((savef = c < 0 ? NULL : fdopen(c, "w")) == NULL)
 	    msg(strerror(errno));	/* fake perror() */
     } while (savef == NULL);
 
@@ -100,8 +104,14 @@ int sig;
     if (sig != 0 || !rg_saveable())	/* only the end of input saves */
 #endif
 	file_name[0] = '\0';		/* only an S saves the game */
-    if (file_name[0] != '\0' && (savef = fopen(file_name, "w")) != NULL)
-	save_file(savef);
+    if (file_name[0] != '\0')
+    {
+	if (stat(file_name, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
+	    unlink(file_name);
+	i = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400);
+	if (i >= 0 && (savef = fdopen(i, "w")) != NULL)
+	    save_file(savef);
+    }
     exit(1);
 }
 
