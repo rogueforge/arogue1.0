@@ -11,6 +11,7 @@
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/resource.h>
 #include <sys/file.h>
 #include <pwd.h>
 #include "mach_dep.h"
@@ -276,7 +277,10 @@ unsigned int size;
 FILE *outf;
 int changed;
 {
-    if (changed)
+    struct rlimit lim;
+
+    if (changed
+	&& !(getrlimit(RLIMIT_FSIZE, &lim) == 0 && lim.rlim_cur < size))
     {
 	fseek(outf, 0L, 0);
 	encwrite(table, size, outf);
