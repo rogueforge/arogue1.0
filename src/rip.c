@@ -93,7 +93,7 @@ short monst;
     register int i;
     register struct sc_ent *sc2;
     register FILE *outf;
-    register char *killer;
+    register char *killer, *why = "was kept locked";
     register int prflags = 0;
     bool locked = TRUE;
     static char *reason[] = {
@@ -163,6 +163,11 @@ short monst;
     if (!waswizard || prflags == 2)	/* an edit writes the table as well */
 	locked = lock_score();		/* closing the file lets it go */
     i = encread((char *) top_ten, sizeof top_ten, fd);
+    if (i < 0 && locked)		/* a table not read is not written */
+    {
+	locked = FALSE;
+	why = "could not be read";
+    }
     for (scp = sc2 = top_ten; scp < &top_ten[10]; scp++)
 	if ((char *) (scp + 1) - (char *) top_ten <= i && scp->sc_score != 0
 	    && scp->sc_flags >= 0 && scp->sc_flags <= 2
@@ -204,7 +209,7 @@ short monst;
      * Print the list
      */
     if (!locked)
-	printf("\nThe score file was kept locked, and %s.\n",
+	printf("\nThe score file %s, and %s.\n", why,
 	    waswizard ? "is left as it is" : "this score is not in it");
     printf("\nTop Ten Adventurers:\nRank\tScore\tName\n");
     for (scp = top_ten; scp < &top_ten[10]; scp++) {
