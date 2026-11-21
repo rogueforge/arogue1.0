@@ -41,6 +41,8 @@
 #define LINELEN		80	/* characters in a buffer */
 #define NUMLINES	25	/* the most of a screen the game */
 #define NUMCOLS		80	/* plays on */
+#define MINLINES	24	/* and the least */
+#define MINCOLS		80
 
 /* Movement penalties */
 #define BACKPENALTY 3

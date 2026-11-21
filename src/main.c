@@ -134,6 +134,13 @@ char **envp;
 	LINES = NUMLINES;
     if (COLS > NUMCOLS)
 	COLS = NUMCOLS;
+    if (LINES < MINLINES || COLS < MINCOLS)
+    {
+	endwin();
+	printf("\nSorry, rogue needs a terminal with at least %d lines and %d columns.\n",
+	    MINLINES, MINCOLS);
+	exit(1);
+    }
     init_names();			/* Set up names of scrolls */
     setup();
     /*
