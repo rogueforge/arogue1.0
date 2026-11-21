@@ -146,6 +146,9 @@ short monst;
 	gets(prbuf);
 	endwin();			/* moved from above */
     }
+#ifdef SIGTSTP
+    signal(SIGTSTP, SIG_DFL);		/* the screen is no longer ours */
+#endif
     if (wizard)
 	if (strcmp(prbuf, "names") == 0)
 	    prflags = 1;
