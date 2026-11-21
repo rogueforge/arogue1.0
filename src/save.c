@@ -194,11 +194,8 @@ char **envp;
     }
 
     environ = envp;
-    if (file != file_name)
-    {
-	strncpy(file_name, file, LINELEN - 1);
-	file_name[LINELEN - 1] = '\0';
-    }
+    if (file != file_name && strlen(file) < LINELEN)
+	strcpy(file_name, file);
 #ifdef notdef
     if (!My_term && isatty(2))
     {
