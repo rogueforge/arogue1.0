@@ -757,7 +757,7 @@ struct trap *trap_at();
 
 struct delayed_action *find_slot();
 
-int daemon(int (*)(), long, int);
+int start_daemon(int (*)(), long, int);
 
 extern struct h_list helpstr[];
 /*
