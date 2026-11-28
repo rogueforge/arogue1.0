@@ -290,7 +290,7 @@ bool blessed;
 	when WS_ANTIM: {
 	    reg int m1, m2, x1, y1;
 	    reg char ch;
-	    reg struct linked_list *ll;
+	    reg struct linked_list *ll, *mi;
 	    reg struct thing *lt;
 
 	    y1 = hero.y;
@@ -308,6 +308,10 @@ bool blessed;
 		    if (ch != ' ') {
 			ll = find_obj(m2,m1);
 			if (ll != NULL) {
+			    for (mi = mlist; mi != NULL; mi = next(mi))
+				if (((struct thing *) ldata(mi))->t_dest ==
+				    &((struct object *) ldata(ll))->o_pos)
+				    ((struct thing *) ldata(mi))->t_dest = &hero;
 			    detach(lvl_obj,ll);
 			    discard(ll);
 			}
