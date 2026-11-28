@@ -319,6 +319,7 @@ bool blessed;
 			if (ll != NULL) {
 			    lt = THINGPTR(ll);
 			    check_residue(lt);
+			    free_list(lt->t_pack);
 			    detach(mlist,ll);
 			    discard(ll);
 			    mvwaddch(mw,m2,m1,' ');
