@@ -149,6 +149,7 @@ sell_it()
 {
 	reg struct linked_list *item;
 	reg struct object *obj;
+	struct object sold;
 	reg int wo, ch;
 
 	if (!open_market())		/* after selling hours */
@@ -175,13 +176,12 @@ sell_it()
 	    }
 	} until (ch == 'y');
 	mpos = 0;
+	sold = *obj;
 	if (drop(item) == TRUE) {		/* drop this item */	
 	    purse += wo;			/* give him his money */
 	    ++trader;				/* another transaction */
-	    wo = obj->o_count;
-	    obj->o_count = 1;
-	    msg("Sold %s",inv_name(obj,TRUE,-1));
-	    obj->o_count = wo;
+	    sold.o_count = 1;
+	    msg("Sold %s",inv_name(&sold,TRUE,-1));
 	    trans_line();			/* show remaining deals */
 	}
 }
