@@ -35,6 +35,15 @@ wear()
 	 return;
     }
     waste_time();
+    {
+	register struct linked_list *pitem;
+
+	for (pitem = pack; pitem != NULL; pitem = next(pitem))
+	    if (pitem == item)
+		break;
+	if (pitem == NULL)
+	    return;
+    }
     addmsg(terse ? "W" : "You are now w");
     msg("earing %s.", armors[obj->o_which].a_name);
     cur_armor = obj;
