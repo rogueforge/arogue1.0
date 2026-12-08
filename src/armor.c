@@ -71,8 +71,10 @@ waste_time()
 {
     if (inwhgt)			/* if from wghtchk then done */
 	return;
+    inwhgt = TRUE;
     do_daemons(BEFORE);
     do_fuses(BEFORE);
     do_daemons(AFTER);
     do_fuses(AFTER);
+    inwhgt = FALSE;
 }
