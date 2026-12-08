@@ -438,9 +438,9 @@ bool blessed;
 		    if (on(*tp, ISUNIQUE) && save_throw(VS_MAGIC, tp)) {
 			tp->t_stats.s_hpt /= 2;
 			if (tp->t_stats.s_hpt < 1) {
-			     killed(item, FALSE, TRUE);
 			     msg("You have disintegrated the %s", 
 				    monsters[tp->t_index].m_name);
+			     killed(item, FALSE, TRUE);
 			}
 			else {
 			    delta.y = y;
