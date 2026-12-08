@@ -481,6 +481,8 @@ register coord *tc;
 
 
     tp = trap_at(tc->y, tc->x);
+    if (tp->tr_type == '\0')
+	return '\0';
     tp->tr_flags |= ISFOUND;
 
     if (!is_player) {
@@ -846,8 +848,11 @@ register int y, x;
     for (tp = traps; tp < ep; tp++)
 	if (tp->tr_pos.y == y && tp->tr_pos.x == x)
 	    break;
-    if (tp == ep)
+    if (tp == ep) {
 	debug((sprintf(prbuf, "Trap at %d,%d not in array", y, x), prbuf));
+	tp->tr_type = '\0';
+	tp->tr_flags = ISFOUND;
+    }
     return tp;
 }
 
