@@ -225,15 +225,16 @@ bool display;	/* is TRUE, display unconditionally */
     /* Display the first line */
     first_line = TRUE;
     getyx(cw, oy, ox);
-    sprintf(buf, "Int:%d(%d)  Str:%d", stat_ptr->s_intel,
+    snprintf(buf, sizeof buf, "Int:%d(%d)  Str:%d", stat_ptr->s_intel,
     	max_ptr->s_intel, stat_ptr->s_str);
 
     /* Maximum strength */
     pb = &buf[strlen(buf)];
-    sprintf(pb, "(%d)", max_ptr->s_str);
+    snprintf(pb, sizeof buf - (pb - buf), "(%d)", max_ptr->s_str);
 
     pb = &buf[strlen(buf)];
-    sprintf(pb, "  Wis:%d(%d)  Dxt:%d(%d)  Const:%d(%d)  Carry:%d(%d)",
+    snprintf(pb, sizeof buf - (pb - buf),
+	"  Wis:%d(%d)  Dxt:%d(%d)  Const:%d(%d)  Carry:%d(%d)",
 	stat_ptr->s_wisdom,max_ptr->s_wisdom,stat_ptr->s_dext,max_ptr->s_dext,
 	stat_ptr->s_const,max_ptr->s_const,stat_ptr->s_pack/10,
 	stat_ptr->s_carry/10);
@@ -279,7 +280,8 @@ line_two:
 	for (hpwidth = 0; temp; hpwidth++)
 	    temp /= 10;
     }
-    sprintf(buf, "Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%lu  %s",
+    snprintf(buf, sizeof buf,
+	"Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%lu  %s",
 	level, purse, hpwidth, stat_ptr->s_hpt, hpwidth, max_ptr->s_hpt,
 	(cur_armor != NULL ? cur_armor->o_ac : stat_ptr->s_arm) -
 	ring_value(R_PROTECT), stat_ptr->s_lvl, stat_ptr->s_exp,
