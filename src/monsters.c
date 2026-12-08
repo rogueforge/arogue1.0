@@ -274,8 +274,10 @@ int y, x;
     register char ch;
     register char *mname;
 
-    if ((it = find_mons(y, x)) == NULL)
+    if ((it = find_mons(y, x)) == NULL) {
 	msg("Can't find monster in show");
+	return (NULL);
+    }
     tp = THINGPTR(it);
     ch = tp->t_type;
 

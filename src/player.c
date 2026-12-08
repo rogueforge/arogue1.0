@@ -84,8 +84,10 @@ steal()
 	return;
     }
 
-    if ((item = find_mons(new_pos.y, new_pos.x)) == NULL)
+    if ((item = find_mons(new_pos.y, new_pos.x)) == NULL) {
 	debug("Steal from what @ %d,%d?", new_pos.y, new_pos.x);
+	return;
+    }
     tp = THINGPTR(item);
     mname = monsters[tp->t_index].m_name;
 

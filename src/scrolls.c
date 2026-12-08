@@ -220,7 +220,8 @@ bool blessed;
 			case PASSAGE:
 			case ' ':
 			case STAIRS:
-			    if (mvwinch(mw, i, j) != ' ')
+			    if (mvwinch(mw, i, j) != ' ' &&
+				find_mons(i, j) != NULL)
 			    {
 				register struct thing *it;
 

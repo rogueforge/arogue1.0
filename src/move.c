@@ -318,11 +318,10 @@ coord *cp;
 		 * now can be seen, or vice-versa, make sure that will
 		 * happen.
 		 */
-		if (isalpha(ch))
+		if (isalpha(ch) && (item = wake_monster(y, x)) != NULL)
 		{
 		    struct thing *tp;	/* The monster */
 
-		    item = wake_monster(y, x);
 		    tp = THINGPTR(item);
 
 		    /* Previously not seen -- now can see it */
@@ -447,8 +446,10 @@ register int y, x;
 	return (trp->tr_flags & ISFOUND) ? ch : trp->tr_show;
     }
     else if (isalpha(ch)) {
-	if ((it = find_mons(y, x)) == NULL)
+	if ((it = find_mons(y, x)) == NULL) {
 	    msg("Can't find monster in show");
+	    return ch;
+	}
 	tp = (struct thing *) ldata(it);
 
 	if (on(*tp, ISDISGUISE)) ch = tp->t_disguise; /* As a mimic */

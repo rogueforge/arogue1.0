@@ -112,17 +112,19 @@ bool wakeup;
 		    it = wake_monster(y, x);
 		else
 		    it = find_mons(y, x);
-		tp = (struct thing *) ldata(it);
-		tp->t_oldch = mvinch(y, x);
-		if (isatrap(tp->t_oldch)) {
-		    register struct trap *trp = trap_at(y, x);
+		if (it != NULL) {
+		    tp = (struct thing *) ldata(it);
+		    tp->t_oldch = mvinch(y, x);
+		    if (isatrap(tp->t_oldch)) {
+			register struct trap *trp = trap_at(y, x);
 
-		    tp->t_oldch = (trp->tr_flags & ISFOUND) ? tp->t_oldch
+			tp->t_oldch = (trp->tr_flags & ISFOUND) ? tp->t_oldch
 							    : trp->tr_show;
-		}
-		if (tp->t_oldch == FLOOR && rp != NULL && (rp->r_flags & ISDARK)
-		    && !(rp->r_flags & HASFIRE) && off(player, ISBLIND))
+		    }
+		    if (tp->t_oldch == FLOOR && rp != NULL && (rp->r_flags & ISDARK)
+			&& !(rp->r_flags & HASFIRE) && off(player, ISBLIND))
 			tp->t_oldch = ' ';
+		}
 	    }
 
 	    /*
