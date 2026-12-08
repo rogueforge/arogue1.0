@@ -163,6 +163,7 @@ int which_item, which_type;
     }
     if(msz == 1) {		/* if only one type of item */
 	ch = 'a';
+	newtype = 0;
     }
     else if (prompt) {
 	struct magic_item *wmi;
