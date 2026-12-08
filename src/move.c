@@ -907,7 +907,7 @@ register int y, x;
 
 	selection = (short) (readchar() - '0');
 	while (selection < 1 || selection > 6) {
-	    if (wizard && selection < 9)
+	    if (wizard && selection > 0 && selection < 9)
 		break;
 	    if (selection == (short) ESCAPE - (short) '0') {
 		after = FALSE;
