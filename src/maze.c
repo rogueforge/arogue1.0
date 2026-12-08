@@ -22,7 +22,7 @@ int lines, cols;
  */
 do_maze()
 {
-	reg int i, least;
+	reg int i, least, cnt;
 	reg struct room *rp;
 	reg struct linked_list *item;
 	reg struct object *obj;
@@ -76,11 +76,15 @@ do_maze()
 		/*
 		 * Put the monster in
 		 */
-		item = new_item(sizeof *mp);
-		mp = THINGPTR(item);
+		cnt = 0;
 		do {
 			rnd_pos(rp, &tp);
-		} until(mvwinch(stdscr, tp.y, tp.x) == FLOOR);
+		} until((mvwinch(stdscr, tp.y, tp.x) == FLOOR &&
+			 mvwinch(mw, tp.y, tp.x) == ' ') || ++cnt > 2500);
+		if (cnt > 2500)
+			continue;
+		item = new_item(sizeof *mp);
+		mp = THINGPTR(item);
 
 		new_monster(item, randmonster(FALSE, FALSE), &tp, FALSE);
 		/*
