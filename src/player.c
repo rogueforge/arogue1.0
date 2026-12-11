@@ -295,8 +295,10 @@ affect()
 	return;
     }
 
-    if ((item = find_mons(new_pos.y, new_pos.x)) == NULL)
+    if ((item = find_mons(new_pos.y, new_pos.x)) == NULL) {
 	debug("Affect what @ %d,%d?", new_pos.y, new_pos.x);
+	return;
+    }
     tp = (struct thing *) ldata(item);
     mname = monsters[tp->t_index].m_name;
 

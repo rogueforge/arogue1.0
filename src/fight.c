@@ -45,8 +45,10 @@ bool thrown;
     /*
      * Find the monster we want to fight
      */
-    if ((item = find_mons(mp->y, mp->x)) == NULL)
+    if ((item = find_mons(mp->y, mp->x)) == NULL) {
 	debug("Fight what @ %d,%d", mp->y, mp->x);
+	return(FALSE);
+    }
     tp = (struct thing *) ldata(item);
     /*
      * Since we are fighting, things are not quiet so no healing takes
