@@ -103,6 +103,7 @@ short monst;
     };
     int	endit();
     char *packend;
+    struct stat sbuf;
 
     if (!rg_result(amount, flags, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
@@ -127,8 +128,9 @@ short monst;
      */
 
     if (strncmp(score_file, SCOREFILE, LINELEN - 1) != 0)
-	fd = open(score_file, O_RDWR|O_CREAT, 0600);
-    if (fd < 0) return;
+	fd = open(score_file, O_RDWR|O_CREAT|O_NONBLOCK, 0600);
+    if (fd < 0 || fstat(fd, &sbuf) < 0 || (sbuf.st_mode & S_IFMT) != S_IFREG)
+	return;
     outf = fdopen(fd, "w");
 
     for (scp = top_ten; scp < &top_ten[10]; scp++)
@@ -373,7 +375,8 @@ open_score()
 	fd = open(SCOREFILE, O_RDWR|O_CREAT|O_EXCL, 0600);
     else if ((sbuf.st_mode & S_IFMT) != S_IFREG || sbuf.st_nlink != 1)
 	fd = -1;
-    else if ((fd = open(SCOREFILE, O_RDWR)) >= 0 && (fstat(fd, &sbuf2) < 0
+    else if ((fd = open(SCOREFILE, O_RDWR|O_NONBLOCK)) >= 0
+	&& (fstat(fd, &sbuf2) < 0
 	|| sbuf2.st_dev != sbuf.st_dev || sbuf2.st_ino != sbuf.st_ino))
     {
 	close(fd);
