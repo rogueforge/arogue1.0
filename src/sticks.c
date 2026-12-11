@@ -140,11 +140,17 @@ bool blessed;
 		}
 
 		if (which == WS_POLYMORPH) {
+		    register struct linked_list *pitem;
+
 		    detach(mlist, item);
 		    oldch = tp->t_oldch;
 		    delta.y = y;
 		    delta.x = x;
+		    pitem = tp->t_pack;		/* it keeps what it carried */
+		    tp->t_pack = NULL;
 		    new_monster(item, rnd(NUMMONST-1) + 1, &delta, FALSE);
+		    free_list(tp->t_pack);
+		    tp->t_pack = pitem;
 		    monster = tp->t_type;
 		    if (off(*tp, ISRUN))
 			runto(&delta, &hero);
