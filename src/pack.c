@@ -55,8 +55,8 @@ bool silent;
 	    detach(lvl_obj, item);
 	    mvaddch(hero.y, hero.x,
 		(roomin(&hero) == NULL ? PASSAGE : FLOOR));
-	    discard(item);
 	}
+	discard(item);
 	return(TRUE);
     }
 
