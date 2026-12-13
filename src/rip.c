@@ -390,6 +390,19 @@ open_score()
     }
 }
 
+/*
+ * endwait:
+ *	A terminate under the winner's banner ends the wait there
+ */
+int Endsig;
+
+static
+endwait(sig)
+int sig;
+{
+    Endsig = sig;
+}
+
 total_winner()
 {
     register struct linked_list *item;
@@ -397,6 +410,7 @@ total_winner()
     register int worth;
     register char c;
     register int oldpurse;
+    struct sigaction sa, oterm;
 
     clear();
     standout();
@@ -416,7 +430,17 @@ total_winner()
     addstr("a great profit and are admitted to the fighters guild.\n");
     mvaddstr(LINES - 1, 0, spacemsg);
     refresh();
+    sa.sa_handler = endwait;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGTERM, &sa, &oterm);
     rg_space();
+    sigaction(SIGTERM, &oterm, (struct sigaction *) NULL);
+    if (Endsig != 0)
+    {
+	close(0);
+	open("/dev/null", O_RDONLY);
+    }
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;
