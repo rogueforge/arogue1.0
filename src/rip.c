@@ -72,6 +72,46 @@ register short monst;
 }
 
 /*
+ * go_on:
+ *	Wait for the player under the last screens of the game: the
+ *	tombstone or the quit and then the pack, and, if leave is set,
+ *	for return once more, before curses is left for the list
+ */
+static
+go_on(flags, leave)
+int flags;
+bool leave;
+{
+    char *packend;
+
+    if (flags != WINNER && flags != SCOREIT) {
+	if (flags == CHICKEN)
+	    packend = "when you quit";
+	else
+	    packend = "at your untimely demise";
+	mvaddstr(LINES - 1, 0, retstr);
+	refresh();
+	getnstr(prbuf, LINELEN - 1);
+	showpack(packend);
+    }
+    purse = 0;	/* Steal all the gold */
+    if (!leave)
+	return;
+    signal(SIGINT, SIG_DFL);
+    if (flags != SCOREIT)
+    {
+	mvaddstr(LINES - 1, 0, retstr);
+	refresh();
+	fflush(stdout);
+	getnstr(prbuf, LINELEN - 1);
+	endwin();			/* moved from above */
+    }
+#ifdef SIGTSTP
+    signal(SIGTSTP, SIG_DFL);		/* the screen is no longer ours */
+#endif
+}
+
+/*
  * score -- figure score and post it.
  */
 
@@ -102,23 +142,13 @@ short monst;
 	"A total winner",
     };
     int	endit();
-    char *packend;
     struct stat sbuf;
 
     if (!rg_result(amount, flags, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
     signal(SIGINT, byebye);
-    if (flags != WINNER && flags != SCOREIT) {
-	if (flags == CHICKEN)
-	    packend = "when you quit";
-	else
-	    packend = "at your untimely demise";
-	mvaddstr(LINES - 1, 0, retstr);
-	refresh();
-	getnstr(prbuf, LINELEN - 1);
-	showpack(packend);
-    }
-    purse = 0;	/* Steal all the gold */
+    if (wizard)				/* the reply says what to do */
+	go_on(flags, TRUE);
 
     /* if (flags != SCOREIT) */		/* moved to after "type return" */
     /*	endwin();	     */
@@ -130,7 +160,11 @@ short monst;
     if (strncmp(score_file, SCOREFILE, LINELEN - 1) != 0)
 	fd = open(score_file, O_RDWR|O_CREAT|O_NONBLOCK, 0600);
     if (fd < 0 || fstat(fd, &sbuf) < 0 || (sbuf.st_mode & S_IFMT) != S_IFREG)
+    {
+	if (!wizard)
+	    go_on(flags, FALSE);
 	return;
+    }
     outf = fdopen(fd, "w");
 
     for (scp = top_ten; scp < &top_ten[10]; scp++)
@@ -145,18 +179,6 @@ short monst;
 	scp->sc_uid = RN;
     }
 
-    signal(SIGINT, SIG_DFL);
-    if (flags != SCOREIT)
-    {
-	mvaddstr(LINES - 1, 0, retstr);
-	refresh();
-	fflush(stdout);
-	getnstr(prbuf, LINELEN - 1);
-	endwin();			/* moved from above */
-    }
-#ifdef SIGTSTP
-    signal(SIGTSTP, SIG_DFL);		/* the screen is no longer ours */
-#endif
     if (wizard)
 	if (strcmp(prbuf, "names") == 0)
 	    prflags = 1;
@@ -203,6 +225,8 @@ short monst;
     }
     if (prflags != 2)
 	put_scores((char *) top_ten, sizeof top_ten, outf, !waswizard && locked);
+    if (!wizard)			/* the table is written: wait now */
+	go_on(flags, TRUE);
     if (flags != SCOREIT) {
 	clear();
 	refresh();
