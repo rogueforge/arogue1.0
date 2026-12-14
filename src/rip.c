@@ -112,9 +112,27 @@ bool leave;
 }
 
 /*
+ * hold:
+ *	Hold back a hangup and a terminate while score() records a game
+ *	that is ending, or let them come once it has
+ */
+static
+hold(how)
+int how;
+{
+    sigset_t set;
+
+    sigemptyset(&set);
+    sigaddset(&set, SIGHUP);
+    sigaddset(&set, SIGTERM);
+    sigprocmask(how, &set, (sigset_t *) NULL);
+}
+
+/*
  * give_back:
  *	Once the table is written, or there is none to write, let an
- *	interrupt or a quit signal end the last screens of a game again
+ *	interrupt or a quit signal end the last screens of a game again,
+ *	and a hangup or a terminate that came while it was written
  */
 static
 give_back(flags)
@@ -126,6 +144,7 @@ int flags;
     {
 	signal(SIGINT, byebye);
 	signal(SIGQUIT, endit);
+	hold(SIG_UNBLOCK);
     }
 }
 
@@ -162,6 +181,8 @@ short monst;
     int	endit();
     struct stat sbuf;
 
+    if (flags != SCOREIT && !wizard)	/* the wizard's reply comes first */
+	hold(SIG_BLOCK);
     if (!rg_result(amount, flags, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
     signal(SIGINT, byebye);
@@ -171,6 +192,8 @@ short monst;
     {					/* signal may end the game */
 	signal(SIGINT, SIG_IGN);
 	signal(SIGQUIT, SIG_IGN);
+	if (wizard)
+	    hold(SIG_BLOCK);
     }
 
     /* if (flags != SCOREIT) */		/* moved to after "type return" */
