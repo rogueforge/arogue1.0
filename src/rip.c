@@ -112,6 +112,24 @@ bool leave;
 }
 
 /*
+ * give_back:
+ *	Once the table is written, or there is none to write, let an
+ *	interrupt or a quit signal end the last screens of a game again
+ */
+static
+give_back(flags)
+int flags;
+{
+    int endit();
+
+    if (flags != SCOREIT)
+    {
+	signal(SIGINT, byebye);
+	signal(SIGQUIT, endit);
+    }
+}
+
+/*
  * score -- figure score and post it.
  */
 
@@ -149,6 +167,11 @@ short monst;
     signal(SIGINT, byebye);
     if (wizard)				/* the reply says what to do */
 	go_on(flags, TRUE);
+    if (flags != SCOREIT)		/* the score goes in before either */
+    {					/* signal may end the game */
+	signal(SIGINT, SIG_IGN);
+	signal(SIGQUIT, SIG_IGN);
+    }
 
     /* if (flags != SCOREIT) */		/* moved to after "type return" */
     /*	endwin();	     */
@@ -161,6 +184,7 @@ short monst;
 	fd = open(score_file, O_RDWR|O_CREAT|O_NONBLOCK, 0600);
     if (fd < 0 || fstat(fd, &sbuf) < 0 || (sbuf.st_mode & S_IFMT) != S_IFREG)
     {
+	give_back(flags);
 	if (!wizard)
 	    go_on(flags, FALSE);
 	return;
@@ -225,6 +249,7 @@ short monst;
     }
     if (prflags != 2)
 	put_scores((char *) top_ten, sizeof top_ten, outf, !waswizard && locked);
+    give_back(flags);
     if (!wizard)			/* the table is written: wait now */
 	go_on(flags, TRUE);
     if (flags != SCOREIT) {
