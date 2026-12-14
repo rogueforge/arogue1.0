@@ -66,7 +66,7 @@
 #define GAMOUNT		unsigned long	/* what score() is given */
 #define GFAULT(m)	FALSE		/* a fault in the game */
 #define GDEAD		FALSE		/* not to be given back */
-extern int Endsig;			/* a terminate ended the winner's wait */
+extern int Endsig;			/* a signal ended the winner's wait */
 #define GSPACEDONE	(Endsig != 0)
 
 /* The random numbers: where they have got to */

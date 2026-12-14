@@ -416,7 +416,8 @@ open_score()
 
 /*
  * endwait:
- *	A terminate under the winner's banner ends the wait there
+ *	A terminate or a quit under the winner's banner ends the wait
+ *	there
  */
 int Endsig;
 
@@ -434,7 +435,7 @@ total_winner()
     register int worth;
     register char c;
     register int oldpurse;
-    struct sigaction sa, oterm;
+    struct sigaction sa, oterm, oquit;
 
     clear();
     standout();
@@ -458,7 +459,9 @@ total_winner()
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = 0;
     sigaction(SIGTERM, &sa, &oterm);
+    sigaction(SIGQUIT, &sa, &oquit);
     rg_space();
+    sigaction(SIGQUIT, &oquit, (struct sigaction *) NULL);
     sigaction(SIGTERM, &oterm, (struct sigaction *) NULL);
     if (Endsig != 0)
     {
